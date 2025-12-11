@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Handyman & Moving Price Calculator – Evidence-Based</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1.5rem;
+      background: #f5f5f5;
+      color: #222;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.6rem;
+    }
+    h2 {
+      margin-top: 1.5rem;
+      font-size: 1.25rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.4rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 0.95rem;
+    }
+    .note {
+      font-size: 0.85rem;
+      color: #555;
+      margin-top: 0.15rem;
+    }
+    button {
+      margin-top: 1rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: #111827;
+      color: #fff;
+    }
+    button:hover {
+      opacity: 0.95;
+    }
+    .results {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 8px;
+      background: #f3f4ff;
+    }
+    .results h2 {
+      margin-top: 0;
+    }
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 0.3rem;
+    }
+    .tag-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .tag-bad {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .sources {
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .sources a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+    .sources a:hover {
+      text-decoration: underline;
+    }
+    .microcopy {
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+      color: #444;
+      padding: 0.75rem;
+      background: #f9fafb;
+      border-radius: 8px;
+    }
+    .microcopy strong {
+      font-weight: 700;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 0.75rem;
+      }
+      .container {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Evidence-Based Handyman & Moving Price Calculator</h1>
+    <p>
+      This tool uses the <strong>IRS business mileage rate</strong> and
+      <strong>real market ranges</strong> to calculate transparent prices,
+      and checks if a job is within California’s <strong>$1,000 handyperson limit</strong>.
+    </p>
+
+    <h2>Job Inputs</h2>
+    <div class="grid">
+      <div>
+        <label for="miles">Round-trip distance (miles)</label>
+        <input type="number" id="miles" placeholder="e.g. 788">
+        <div class="note">Get this from Google Maps (round trip).</div>
+      </div>
+      <div>
+        <label for="irsRate">IRS mileage rate ($/mile)</label>
+        <input type="number" id="irsRate" step="0.01" value="0.70">
+        <div class="note">IRS 2025 business rate is 0.70 by default.</div>
+      </div>
+      <div>
+        <label for="tolls">Tolls / parking ($)</label>
+        <input type="number" id="tolls" step="0.01" value="0">
+      </div>
+      <div>
+        <label for="hours">On-site labor hours</label>
+        <input type="number" id="hours" step="0.1" placeholder="e.g. 2">
+      </div>
+      <div>
+        <label for="hourlyRate">Hourly labor rate ($/hour)</label>
+        <input type="number" id="hourlyRate" step="1" value="80">
+        <div class="note">National handyman averages are roughly $50–$80/hr, higher in CA.</div>
+      </div>
+      <div>
+        <label for="extras">Materials & extra fees ($)</label>
+        <input type="number" id="extras" step="0.01" value="0">
+        <div class="note">Concrete, hardware, dump fee, etc.</div>
+      </div>
+    </div>
+
+    <button onclick="calculate()">Calculate Total & Check Legality</button>
+
+    <div id="results" class="results" style="display:none;">
+      <h2>Results</h2>
+      <p id="travelOut"></p>
+      <p id="laborOut"></p>
+      <p id="extrasOut"></p>
+      <p id="totalOut" style="font-weight:700;"></p>
+      <div id="legalTag" class="tag"></div>
+
+      <div class="microcopy" id="customerScript"></div>
+    </div>
+
+    <div class="sources">
+      <h2>Evidence & Sources (for you and the customer)</h2>
+      <p>
+        <strong>IRS vehicle cost (mileage):</strong><br>
+        IRS Standard Mileage Rates for 2025 – <br>
+        <a href="https://www.irs.gov/newsroom/irs-issues-standard-mileage-rates-for-2025" target="_blank">
+          https://www.irs.gov/newsroom/irs-issues-standard-mileage-rates-for-2025
+        </a><br>
+        (Business rate: <strong>$0.70 per mile</strong>).
+      </p>
+
+      <p>
+        <strong>California $1,000 Handyperson Limit:</strong><br>
+        CSLB summary of Assembly Bill 2622 (2025) – handyperson exemption increased<br>
+        from $500 to $1,000 (labor + materials + fees):<br>
+        <a href="https://www.cslb.ca.gov/Resources/PressReleases/2024/AB2622.FINAL.pdf" target="_blank">
+          https://www.cslb.ca.gov/Resources/PressReleases/2024/AB2622.FINAL.pdf
+        </a>
+      </p>
+
+      <p>
+        <strong>Handyman hourly market ranges:</strong><br>
+        HomeGuide – Handyman Prices: <br>
+        <a href="https://homeguide.com/costs/handyman-prices" target="_blank">
+          https://homeguide.com/costs/handyman-prices
+        </a><br>
+        Angi – Handyman Cost Guide: <br>
+        <a href="https://www.angi.com/articles/how-much-does-handyman-cost.htm" target="_blank">
+          https://www.angi.com/articles/how-much-does-handyman-cost.htm
+        </a><br>
+        ProMatcher – California handyman cost ranges: <br>
+        <a href="https://www.promatcher.com/handymen/handyman-prices-costs-california.aspx" target="_blank">
+          https://www.promatcher.com/handymen/handyman-prices-costs-california.aspx
+        </a>
+      </p>
+
+      <p>
+        <strong>Junk removal & moving labor ranges (for your menu):</strong><br>
+        HomeGuide – Junk Removal Prices:<br>
+        <a href="https://homeguide.com/costs/junk-removal-prices" target="_blank">
+          https://homeguide.com/costs/junk-removal-prices
+        </a><br>
+        Angi – Junk Removal Cost:<br>
+        <a href="https://www.angi.com/articles/how-much-does-junk-removal-cost.htm" target="_blank">
+          https://www.angi.com/articles/how-much-does-junk-removal-cost.htm
+        </a><br>
+        Move.org – How much do movers cost?<br>
+        <a href="https://www.move.org/how-much-do-movers-cost/" target="_blank">
+          https://www.move.org/how-much-do-movers-cost/
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function toMoney(n) {
+      if (isNaN(n)) return "$0.00";
+      return "$" + n.toFixed(2);
+    }
+
+    function calculate() {
+      const miles = parseFloat(document.getElementById('miles').value) || 0;
+      const irsRate = parseFloat(document.getElementById('irsRate').value) || 0;
+      const tolls = parseFloat(document.getElementById('tolls').value) || 0;
+      const hours = parseFloat(document.getElementById('hours').value) || 0;
+      const hourlyRate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+      const extras = parseFloat(document.getElementById('extras').value) || 0;
+
+      const travelCost = miles * irsRate + tolls;
+      const laborCost = hours * hourlyRate;
+      const total = travelCost + laborCost + extras;
+
+      const results = document.getElementById('results');
+      const travelOut = document.getElementById('travelOut');
+      const laborOut = document.getElementById('laborOut');
+      const extrasOut = document.getElementById('extrasOut');
+      const totalOut = document.getElementById('totalOut');
+      const legalTag = document.getElementById('legalTag');
+      const customerScript = document.getElementById('customerScript');
+
+      results.style.display = 'block';
+
+      travelOut.textContent = `Travel cost (IRS mileage + tolls): ${toMoney(travelCost)} `
+        + `( ${miles.toFixed(1)} mi × $${irsRate.toFixed(2)}/mi + ${toMoney(tolls)} tolls )`;
+      laborOut.textContent = `Labor cost: ${toMoney(laborCost)} `
+        + `( ${hours.toFixed(1)} hours × $${hourlyRate.toFixed(2)}/hour )`;
+      extrasOut.textContent = `Materials & extra fees: ${toMoney(extras)}`;
+      totalOut.textContent = `Total job price: ${toMoney(total)}`;
+
+      const limit = 1000;
+      if (total <= limit) {
+        legalTag.textContent = `LEGAL as unlicensed handyperson in CA (under $${limit.toFixed(0)} total).`;
+        legalTag.className = 'tag tag-ok';
+        customerScript.innerHTML =
+          `<strong>What you can tell the customer:</strong><br>
+           “This price is calculated using the official IRS mileage rate for work vehicles and
+           current handyman market rates. The total stays under California’s $1,000 handyperson
+           limit, which is designed to keep small projects affordable and low-risk for homeowners.”`;
+      } else {
+        legalTag.textContent = `ABOVE the $${limit.toFixed(0)} handyperson limit in CA – contractor license required for this scope.`;
+        legalTag.className = 'tag tag-bad';
+        customerScript.innerHTML =
+          `<strong>What you can tell the customer:</strong><br>
+           “Once a project total goes over California’s $1,000 minor work limit, the state treats
+           it as contractor-level work. I can either reduce the scope to keep it under the limit
+           or you can hire a licensed contractor for the full project.”`;
+      }
+    }
+  </script>
+</body>
+</html>
